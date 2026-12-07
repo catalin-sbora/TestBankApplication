@@ -1087,20 +1087,26 @@ $.extend( $.validator, {
 
 		// Accepts only DOM elements; passing strings is dangerous - do NOT allow arbitrary selector or HTML strings.
 		validationTargetFor: function( element ) {
+			var target;
+
 			// If radio/checkbox, validate first element in group instead
 			if ( this.checkable( element ) ) {
-				element = this.findByName( element.name );
+				return this.findByName( element.name ).not( this.settings.ignore )[ 0 ];
 			}
+
 			// Defensive: If element is a jQuery object, get the first DOM element.
-			if ( element && element instanceof $ && element.length ) {
-				element = element[0];
+			if ( element && element.jquery && element.length ) {
+				element = element[ 0 ];
 			}
-			// If not a DOM element, abort (never pass arbitrary strings to $())
-			if ( !element || !(element.nodeType === 1 || element.nodeType === 9) ) {
+
+			// If not an element node, abort (never pass arbitrary strings to $())
+			if ( !element || element.nodeType !== 1 ) {
 				return null;
 			}
-			// Always apply ignore filter
-			return $( element ).not( this.settings.ignore )[ 0 ];
+
+			// Apply ignore filter to a known DOM element target
+			target = $( element );
+			return target.not( this.settings.ignore )[ 0 ];
 		},
 
 		checkable: function( element ) {
